@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ingliz tili Test Trenajyori</title>
+  <!-- Telegram WebApp SDK -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border-soft: #e2e8f0;
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-soft: #eef2ff;
+      --accent-text: #4338ca;
+    }
+
+    html.dark {
+      --bg-page: #0f172a;
+      --bg-card: #1e293b;
+      --bg-subtle: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-soft: #334155;
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --accent-soft: rgba(99, 102, 241, 0.16);
+      --accent-text: #a5b4fc;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      transition: background-color 0.25s ease, color 0.25s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .surface-card {
+      background-color: var(--bg-card);
+      border-color: var(--border-soft);
+    }
+
+    .surface-subtle {
+      background-color: var(--bg-subtle);
+    }
+
+    .text-muted-custom {
+      color: var(--text-muted);
+    }
+
+    .option-card {
+      background-color: var(--bg-card);
+      border-color: var(--border-soft);
+      color: var(--text-main);
+      transition: transform 0.15s ease, border-color 0.2s ease, background-color 0.2s ease, opacity 0.2s ease;
+    }
+
+    .option-card:not(:disabled):hover {
+      border-color: var(--accent);
+      background-color: var(--accent-soft);
+      transform: translateY(-1px);
+    }
+
+    .option-card:not(:disabled):active {
+      transform: scale(0.99);
+    }
+
+    .fade-in {
+      animation: fadeIn 0.22s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Header -->
+  <header class="surface-card border-b sticky top-0 z-20 backdrop-blur-md">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-extrabold text-sm shadow-sm shrink-0">
+          EN
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-lg font-bold leading-tight">Ingliz tili Test Trenajyori</h1>
+          <p class="text-[11px] sm:text-xs text-muted-custom">FOREING LANGUAGE 1 · 300 ta savol</p>
+        </div>
+      </div>
+
+      <!-- Live Counters -->
+      <div class="flex items-center gap-2 text-xs sm:text-sm font-semibold">
+        <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 flex items-center gap-1">
+          <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+          <span id="correctCount">0</span>
+        </span>
+        <span class="px-2.5 py-1 rounded-full bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30 flex items-center gap-1">
+          <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+          <span id="wrongCount">0</span>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 w-full max-w-3xl mx-auto px-4 py-5 sm:py-7">
+
+    <!-- Action Bar -->
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="shuffleBtn" type="button"
+          class="surface-card border px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold hover:border-indigo-500 transition flex items-center gap-1.5 shadow-sm">
+          <svg class="w-4 h-4 text-indigo-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5" />
+          </svg>
+          Aralashtirish
+        </button>
+
+        <button id="themeToggleBtn" type="button"
+          class="surface-card border px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold hover:border-indigo-500 transition flex items-center gap-1.5 shadow-sm">
+          <span id="themeIcon" class="flex items-center"></span>
+          <span id="themeLabel">Mavzu</span>
+        </button>
+      </div>
+
+      <span id="poolBadge" class="surface-subtle text-muted-custom text-xs font-semibold px-3 py-1.5 rounded-full">
+        300 ta savol
+      </span>
+    </div>
+
+    <!-- Quiz Card -->
+    <section id="quizCard" class="surface-card border rounded-3xl p-5 sm:p-8 shadow-sm fade-in">
+      <!-- Progress Header -->
+      <div class="flex items-center justify-between text-xs sm:text-sm font-bold mb-2">
+        <span id="questionCounter" class="text-indigo-600 dark:text-indigo-400">Savol 1 / 300</span>
+        <span id="progressText" class="text-muted-custom">0%</span>
+      </div>
+      <div class="w-full h-2.5 surface-subtle rounded-full overflow-hidden mb-5">
+        <div id="progressBar" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 0.33%;"></div>
+      </div>
+
+      <!-- Instant Result Banner -->
+      <div id="feedbackBanner" class="min-h-[34px] mb-2 flex items-center"></div>
+
+      <!-- Question -->
+      <h2 id="questionText" class="text-lg sm:text-2xl font-bold leading-snug mb-6">
+        Yuklanmoqda...
+      </h2>
+
+      <!-- Options -->
+      <div id="optionsList" class="grid grid-cols-1 gap-3"></div>
+
+      <!-- Bottom Controls -->
+      <div class="mt-7 pt-5 border-t border-slate-200/70 dark:border-slate-700/70 flex items-center justify-between gap-3">
+        <p id="statusHint" class="text-xs sm:text-sm text-muted-custom">
+          Javob variantini tanlang
+        </p>
+        <button id="nextBtn" type="button" disabled
+          class="px-5 sm:px-6 py-3 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-40 disabled:pointer-events-none transition flex items-center gap-1.5 shadow-sm shrink-0">
+          <span>Keyingi</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- Summary Screen -->
+    <section id="summaryCard" class="hidden surface-card border rounded-3xl p-6 sm:p-10 text-center shadow-sm fade-in">
+      <div class="w-16 h-16 mx-auto rounded-2xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mb-4">
+        <svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      </div>
+
+      <h2 class="text-2xl sm:text-3xl font-extrabold mb-2">Test yakunlandi!</h2>
+      <p id="summaryMessage" class="text-muted-custom text-sm sm:text-base max-w-md mx-auto mb-6"></p>
+
+      <div class="grid grid-cols-3 gap-3 max-w-md mx-auto mb-7">
+        <div class="surface-subtle rounded-2xl p-3.5 sm:p-4">
+          <div id="summaryPercent" class="text-xl sm:text-2xl font-extrabold text-indigo-600 dark:text-indigo-400">0%</div>
+          <div class="text-xs text-muted-custom mt-1 font-medium">Natija</div>
+        </div>
+        <div class="rounded-2xl p-3.5 sm:p-4 bg-emerald-500/15 border border-emerald-500/30">
+          <div id="summaryCorrect" class="text-xl sm:text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">0</div>
+          <div class="text-xs text-emerald-700 dark:text-emerald-300 mt-1 font-medium">To'g'ri</div>
+        </div>
+        <div class="rounded-2xl p-3.5 sm:p-4 bg-rose-500/15 border border-rose-500/30">
+          <div id="summaryWrong" class="text-xl sm:text-2xl font-extrabold text-rose-600 dark:text-rose-400">0</div>
+          <div class="text-xs text-rose-700 dark:text-rose-300 mt-1 font-medium">Xato</div>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+        <button id="retryWrongBtn" type="button"
+          class="hidden w-full sm:w-auto px-5 py-3 rounded-xl text-sm font-bold bg-rose-600 text-white hover:bg-rose-700 transition shadow-sm">
+          Xato savollarni qayta ishlash
+        </button>
+        <button id="restartAllBtn" type="button"
+          class="w-full sm:w-auto px-6 py-3 rounded-xl text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700 transition shadow-sm">
+          Barcha savollarni boshlash
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="py-4 px-4 text-center text-xs text-muted-custom">
+    Ingliz tili Test Trenajyori · Telegram Mini App
+  </footer>
+
+  <script>
+    // Complete question bank extracted from FOREING LANGUAGE 1 (KO'P YO'NALISHGA).docx
+    const ALL_QUESTIONS = [
+      { question: "Which word is different from the others?", options: ["beef", "pork", "salmon", "lamb"], answer: 2 },
+      { question: "Which food is a vegetable?", options: ["pear", "cucumber", "peach", "grape"], answer: 1 },
+      { question: "Which word means food cooked over a fire or on a grill?", options: ["raw", "frozen", "grilled", "tinned"], answer: 2 },
+      { question: "A person who doesn't eat meat is a ____.", options: ["vegetarian", "waiter", "chef", "customer"], answer: 0 },
+      { question: "Which word completes the phrase: ____ food?", options: ["fast", "quickly", "speed", "rapidly"], answer: 0 },
+      { question: "I usually ____ breakfast at seven.", options: ["have", "do", "make", "take"], answer: 0 },
+      { question: "She ____ coffee every morning.", options: ["drink", "drinks", "is drinking", "drinking"], answer: 1 },
+      { question: "Look! The children ____ dinner.", options: ["have", "has", "are having", "having"], answer: 2 },
+      { question: "My brother ____ meat. He's a vegetarian.", options: ["doesn't eat", "isn't eating", "don't eat", "not eats"], answer: 0 },
+      { question: "Water ____ at 100°C.", options: ["boil", "boils", "is boiling", "boiling"], answer: 1 },
+      { question: "Why ____ you ____ a coat? It's warm.", options: ["do / wear", "are / wearing", "does / wear", "is / wearing"], answer: 1 },
+      { question: "I can't talk now. I ____ dinner.", options: ["cook", "cooks", "am cooking", "cooking"], answer: 2 },
+      { question: "Which word is a type of seafood?", options: ["lamb", "prawn", "cabbage", "beetroot"], answer: 1 },
+      { question: "We need some ____ to make a salad.", options: ["lettuce", "chicken", "beef", "pork"], answer: 0 },
+      { question: "He ____ to work by bus every day.", options: ["go", "goes", "is go", "going"], answer: 1 },
+      { question: "Your mother's father is your ____.", options: ["uncle", "grandfather", "nephew", "cousin"], answer: 1 },
+      { question: "Your sister's son is your ____.", options: ["nephew", "niece", "brother-in-law", "grandson"], answer: 0 },
+      { question: "A person who always tells the truth is ____.", options: ["dishonest", "honest", "selfish", "moody"], answer: 1 },
+      { question: "Someone who thinks only about themselves is ____.", options: ["reliable", "generous", "selfish", "sensible"], answer: 2 },
+      { question: "A person you can trust is ____.", options: ["reliable", "spoilt", "moody", "mean"], answer: 0 },
+      { question: "My parents ____ visit us tomorrow.", options: ["are going to", "is going to", "going", "will to"], answer: 0 },
+      { question: "Look at those clouds! It ____ rain.", options: ["is going to", "will to", "going", "is"], answer: 0 },
+      { question: "I think she ____ pass the exam.", options: ["is", "will", "going", "does"], answer: 1 },
+      { question: "We ____ having a party on Saturday. Everything is arranged.", options: ["are", "will", "do", "is"], answer: 0 },
+      { question: "The phone is ringing. I ____ answer it.", options: ["am going", "will", "do", "am"], answer: 1 },
+      { question: "He ____ be 20 next month.", options: ["is", "will", "does", "going"], answer: 1 },
+      { question: "They ____ move to a new house; they've already bought one.", options: ["are going to", "will to", "going", "is"], answer: 0 },
+      { question: "Which adjective means 'kind and happy to give things to others'?", options: ["mean", "generous", "jealous", "rude"], answer: 1 },
+      { question: "Your father's brother is your ____.", options: ["cousin", "uncle", "nephew", "grandson"], answer: 1 },
+      { question: "I promise I ____ tell anyone your secret.", options: ["am not", "won't", "don't", "not will"], answer: 1 },
+      { question: "Which word means money you receive for doing a job?", options: ["salary", "bill", "loan", "tax"], answer: 0 },
+      { question: "You keep money in a ____.", options: ["wallet", "bank account", "receipt", "cash machine"], answer: 1 },
+      { question: "Which verb means to get money from someone and give it back later?", options: ["lend", "borrow", "waste", "earn"], answer: 1 },
+      { question: "Which verb means to give someone money for a short time?", options: ["borrow", "owe", "lend", "charge"], answer: 2 },
+      { question: "A piece of paper showing how much you must pay is a ____.", options: ["bill", "coin", "salary", "loan"], answer: 0 },
+      { question: "I ____ £20 from my friend yesterday.", options: ["borrow", "borrowed", "have borrow", "am borrow"], answer: 1 },
+      { question: "She has ____ her new car already.", options: ["pay", "paid", "paying", "pays"], answer: 1 },
+      { question: "Have you ever ____ abroad?", options: ["be", "been", "being", "went"], answer: 1 },
+      { question: "We ____ to London last year.", options: ["have gone", "go", "went", "have been"], answer: 2 },
+      { question: "He hasn't finished his homework ____.", options: ["already", "yet", "ever", "just"], answer: 1 },
+      { question: "I've ____ eaten lunch, so I'm not hungry.", options: ["yet", "ever", "just", "never"], answer: 2 },
+      { question: "Have you ____ used a credit card?", options: ["ever", "yet", "just", "already"], answer: 0 },
+      { question: "She has lived here ____ 2020.", options: ["for", "since", "from", "during"], answer: 1 },
+      { question: "They have known each other ____ ten years.", options: ["since", "for", "from", "at"], answer: 1 },
+      { question: "I ____ my phone yesterday.", options: ["have lost", "lost", "has lost", "lose"], answer: 1 },
+      { question: "Which adjective means extremely tired?", options: ["exhausted", "surprised", "amazed", "delighted"], answer: 0 },
+      { question: "Which is stronger than 'very cold'?", options: ["freezing", "cool", "warm", "hot"], answer: 0 },
+      { question: "Which adjective means extremely hungry?", options: ["starving", "thirsty", "full", "sleepy"], answer: 0 },
+      { question: "Which adjective means extremely funny?", options: ["hilarious", "furious", "terrified", "tiny"], answer: 0 },
+      { question: "I have lived in this town ____ five years.", options: ["since", "for", "from", "during"], answer: 1 },
+      { question: "She has worked here ____ 2022.", options: ["for", "since", "ago", "during"], answer: 1 },
+      { question: "They ____ been waiting for an hour.", options: ["has", "have", "are", "did"], answer: 1 },
+      { question: "How long ____ you been studying English?", options: ["has", "are", "have", "do"], answer: 2 },
+      { question: "He ____ been working all day, so he's tired.", options: ["has", "have", "is", "did"], answer: 0 },
+      { question: "I ____ this book for two weeks.", options: ["have been reading", "am read", "readed", "has read"], answer: 0 },
+      { question: "She has ____ learning French since January.", options: ["be", "being", "been", "was"], answer: 2 },
+      { question: "We ____ known each other since school.", options: ["have", "has", "are", "did"], answer: 0 },
+      { question: "The film was so ____ that I fell asleep.", options: ["bored", "boring", "bore", "bores"], answer: 1 },
+      { question: "I was ____ when I heard the news.", options: ["amazing", "amazed", "amaze", "amazes"], answer: 1 },
+      { question: "This exercise is very ____. I don't understand it.", options: ["confused", "confusing", "confuse", "confuses"], answer: 1 },
+      { question: "Which type of transport travels on rails?", options: ["tram", "coach", "lorry", "scooter"], answer: 0 },
+      { question: "A large vehicle that carries many passengers on long journeys is a ____.", options: ["coach", "van", "motorbike", "lorry"], answer: 0 },
+      { question: "Which word means the place where planes arrive and leave?", options: ["station", "airport", "harbour", "platform"], answer: 1 },
+      { question: "A person who rides a bicycle is a ____.", options: ["driver", "cyclist", "passenger", "pedestrian"], answer: 1 },
+      { question: "The opposite of 'cheap' is ____.", options: ["easy", "expensive", "safe", "quiet"], answer: 1 },
+      { question: "A train is usually ____ than a bicycle.", options: ["fast", "faster", "fastest", "more fast"], answer: 1 },
+      { question: "This is the ____ road in the city.", options: ["busy", "busier", "busiest", "most busy"], answer: 2 },
+      { question: "My car is ____ than yours.", options: ["comfortable", "more comfortable", "most comfortable", "comfortabler"], answer: 1 },
+      { question: "The blue route is ____ than the red route.", options: ["short", "shorter", "shortest", "more short"], answer: 1 },
+      { question: "That was the ____ journey of my life.", options: ["bad", "worse", "worst", "baddest"], answer: 2 },
+      { question: "A plane is generally ____ than a bus.", options: ["faster", "fastest", "more fast", "the faster"], answer: 0 },
+      { question: "This is the ____ expensive hotel in town.", options: ["less", "least", "little", "few"], answer: 1 },
+      { question: "The underground is often ____ than driving in rush hour.", options: ["quick", "quicker", "quickest", "more quick"], answer: 1 },
+      { question: "Which word completes the compound noun: traffic ____?", options: ["jam", "crowd", "queueing", "line"], answer: 0 },
+      { question: "You should wear a seat ____ in a car.", options: ["belt", "light", "sign", "road"], answer: 0 },
+      { question: "Choose the correct article: I saw ____ interesting film yesterday.", options: ["a", "an", "the", "no article"], answer: 1 },
+      { question: "She is ____ engineer.", options: ["a", "an", "the", "no article"], answer: 1 },
+      { question: "We usually have lunch at ____ home.", options: ["a", "an", "the", "no article"], answer: 3 },
+      { question: "____ sun is very bright today.", options: ["A", "An", "The", "No article"], answer: 2 },
+      { question: "He plays ____ piano very well.", options: ["a", "an", "the", "no article"], answer: 2 },
+      { question: "I go to ____ school by bus.", options: ["a", "an", "the", "no article"], answer: 3 },
+      { question: "I'm interested ____ art.", options: ["on", "at", "in", "for"], answer: 2 },
+      { question: "She's good ____ speaking English.", options: ["at", "in", "on", "for"], answer: 0 },
+      { question: "This book belongs ____ my sister.", options: ["for", "to", "with", "at"], answer: 1 },
+      { question: "He is afraid ____ spiders.", options: ["of", "from", "about", "with"], answer: 0 },
+      { question: "I'm tired ____ doing the same thing every day.", options: ["of", "at", "in", "for"], answer: 0 },
+      { question: "They arrived ____ the airport early.", options: ["in", "at", "on", "to"], answer: 1 },
+      { question: "We are looking forward ____ our holiday.", options: ["for", "at", "to", "with"], answer: 2 },
+      { question: "She apologized ____ being late.", options: ["for", "to", "about", "with"], answer: 0 },
+      { question: "He is married ____ a doctor.", options: ["with", "to", "at", "for"], answer: 1 },
+      { question: "Which phrase means to answer a phone call?", options: ["pick up", "hang up", "turn off", "call back"], answer: 0 },
+      { question: "Which phrase means to phone someone again later?", options: ["put through", "call back", "cut off", "hang on"], answer: 1 },
+      { question: "Please ____ your phone during the meeting.", options: ["switch off", "call back", "put through", "pick up"], answer: 0 },
+      { question: "I can't hear you. You're ____.", options: ["cut off", "ringing up", "calling back", "hanging on"], answer: 0 },
+      { question: "Which phrase means to wait on the phone?", options: ["hang up", "hold on", "turn down", "get through"], answer: 1 },
+      { question: "You ____ wear a seat belt in a car. It's the law.", options: ["must", "mustn't", "don't have", "shouldn't to"], answer: 0 },
+      { question: "You ____ use your phone while driving.", options: ["must", "mustn't", "have to", "should"], answer: 1 },
+      { question: "We ____ get up early tomorrow; our flight is at 6 a.m.", options: ["have to", "mustn't", "don't have", "can't to"], answer: 0 },
+      { question: "You ____ bring food. There will be lunch at the meeting.", options: ["must", "don't have to", "mustn't", "can't"], answer: 1 },
+      { question: "You ____ smoke in this building. It's prohibited.", options: ["must", "mustn't", "have to", "should"], answer: 1 },
+      { question: "Do we ____ book a table in advance?", options: ["must", "have to", "mustn't", "shouldn't"], answer: 1 },
+      { question: "You ____ be polite to other people.", options: ["should", "shouldn't", "mustn't to", "have"], answer: 0 },
+      { question: "She ____ answer the phone now; she's in a meeting.", options: ["mustn't", "doesn't have to", "hasn't", "don't have to"], answer: 0 },
+      { question: "Which phrase means to end a phone conversation?", options: ["put through", "hang up", "call back", "hold on"], answer: 1 },
+      { question: "You ____ pay to enter; it's free.", options: ["must", "don't have to", "mustn't", "shouldn't"], answer: 1 },
+      { question: "I ____ swim when I was five.", options: ["can", "could", "am able", "could to"], answer: 1 },
+      { question: "She ____ speak three languages.", options: ["can", "cans", "could to", "is can"], answer: 0 },
+      { question: "I'm sorry, but I ____ come to the party tomorrow.", options: ["can't", "couldn't", "not can", "don't can"], answer: 0 },
+      { question: "After the course, you ____ be able to use the software.", options: ["will", "will be", "will can", "are"], answer: 1 },
+      { question: "He was very ____ after running ten kilometres.", options: ["tired", "tiring", "tire", "tires"], answer: 0 },
+      { question: "The film was really ____.", options: ["excited", "exciting", "excite", "excites"], answer: 1 },
+      { question: "I was ____ by the news.", options: ["surprising", "surprised", "surprise", "surprises"], answer: 1 },
+      { question: "The journey was very ____.", options: ["exhausted", "exhausting", "exhaust", "exhausts"], answer: 1 },
+      { question: "She felt ____ because everyone laughed at her mistake.", options: ["embarrassing", "embarrassed", "embarrass", "embarrasses"], answer: 1 },
+      { question: "The match was ____ from beginning to end.", options: ["thrilled", "thrilling", "thrill", "thrills"], answer: 1 },
+      { question: "Can you ____ me to open this file?", options: ["help", "to help", "helping", "helped"], answer: 0 },
+      { question: "He ____ drive, but he doesn't have a car.", options: ["can", "could to", "is able", "cans"], answer: 0 },
+      { question: "We weren't ____ to find the address.", options: ["can", "able", "could", "ability"], answer: 1 },
+      { question: "I'm not very good at ____ fast.", options: ["run", "to run", "running", "ran"], answer: 2 },
+      { question: "The children were ____ by the magician's tricks.", options: ["amazing", "amazed", "amaze", "amazes"], answer: 1 },
+      { question: "A person who trains a sports team is a ____.", options: ["coach", "spectator", "referee", "fan"], answer: 0 },
+      { question: "A person who watches a sports event is a ____.", options: ["player", "spectator", "coach", "captain"], answer: 1 },
+      { question: "The person who controls a football match is the ____.", options: ["captain", "referee", "fan", "winner"], answer: 1 },
+      { question: "Which sport is played on a court with a net and rackets?", options: ["golf", "tennis", "skiing", "athletics"], answer: 1 },
+      { question: "A place where people swim is a ____.", options: ["track", "swimming pool", "pitch", "court"], answer: 1 },
+      { question: "Yesterday, we ____ football after school.", options: ["play", "played", "have played", "playing"], answer: 1 },
+      { question: "She ____ the race last weekend.", options: ["wins", "won", "has win", "winning"], answer: 1 },
+      { question: "While I ____ TV, the phone rang.", options: ["watched", "was watching", "have watched", "am watching"], answer: 1 },
+      { question: "They ____ dinner when I arrived.", options: ["had", "were having", "have", "are having"], answer: 1 },
+      { question: "He ____ his leg while he was skiing.", options: ["broke", "was breaking", "has broken", "break"], answer: 0 },
+      { question: "I ____ my homework before I went out.", options: ["finished", "had finished", "have finish", "was finish"], answer: 1 },
+      { question: "When we arrived, the match ____ already started.", options: ["has", "had", "was", "have"], answer: 1 },
+      { question: "She ____ tennis every Saturday when she was younger.", options: ["plays", "used to play", "is playing", "has played"], answer: 1 },
+      { question: "The team ____ the match 2–0 last night.", options: ["win", "won", "winned", "has win"], answer: 1 },
+      { question: "He was running when he ____ his phone.", options: ["dropped", "was dropping", "has dropped", "drops"], answer: 0 },
+      { question: "A person you study with is a ____.", options: ["classmate", "neighbour", "colleague", "partner"], answer: 0 },
+      { question: "A person you work with is a ____.", options: ["classmate", "colleague", "relative", "stranger"], answer: 1 },
+      { question: "Which verb means to become someone's friend?", options: ["get on", "make friends", "break up", "fall out"], answer: 1 },
+      { question: "They ____ married last year.", options: ["got", "made", "did", "had"], answer: 0 },
+      { question: "My best friend and I ____ very well.", options: ["get on", "get up", "get over", "get off"], answer: 0 },
+      { question: "I ____ play football every day when I was a child.", options: ["use to", "used to", "was use to", "using to"], answer: 1 },
+      { question: "She didn't ____ like coffee, but now she loves it.", options: ["used to", "use to", "using to", "uses to"], answer: 1 },
+      { question: "Did you ____ live in this town?", options: ["used to", "use to", "using to", "uses to"], answer: 1 },
+      { question: "He ____ have long hair, but now it's short.", options: ["use to", "used to", "was use to", "is used"], answer: 1 },
+      { question: "We usually ____ dinner at home.", options: ["have", "had", "are having", "having"], answer: 0 },
+      { question: "I ____ get up early, but now I work at night.", options: ["used to", "use", "am used", "using"], answer: 0 },
+      { question: "They have been friends ____ childhood.", options: ["for", "since", "during", "from"], answer: 1 },
+      { question: "My parents ____ meet at university.", options: ["used to", "use to", "are used", "using to"], answer: 0 },
+      { question: "She ____ live near us, but she moved away.", options: ["used to", "use to", "uses to", "is used to"], answer: 0 },
+      { question: "We ____ go out every Friday when we were students.", options: ["used to", "use to", "are used", "using"], answer: 0 },
+      { question: "My brother usually ___ dinner, but today I ___ it.", options: ["cooks / am making", "is cooking / make", "cooked / am making", "cook / made"], answer: 0 },
+      { question: "I ___ coffee, but I ___ tea today because there isn't any coffee.", options: ["don't usually drink / am having", "am not usually drinking / have", "don't drink usually / have", "didn't drink / am having"], answer: 0 },
+      { question: "Which sentence contains a non-action verb?", options: ["I believe you are right.", "I'm believing you now.", "She is owning a small café.", "He is preferring tea."], answer: 0 },
+      { question: "The soup ___ delicious. What spices did you use?", options: ["tastes", "is tasting", "taste", "has tasted"], answer: 0 },
+      { question: "We need to ___ the onions before adding them to the pan.", options: ["chop", "boil", "grill", "freeze"], answer: 0 },
+      { question: "Would you like your steak ___ or well done?", options: ["rare", "raw", "fresh", "frozen"], answer: 0 },
+      { question: "There isn't ___ sugar left, so I'll buy some.", options: ["much", "many", "a few", "several"], answer: 0 },
+      { question: "How ___ flour do we need for this recipe?", options: ["much", "many", "few", "lots"], answer: 0 },
+      { question: "I don't eat meat, so I usually choose a ___ dish.", options: ["vegetarian", "raw", "frozen", "spicy"], answer: 0 },
+      { question: "The fish was too ___; I had to drink a lot of water.", options: ["salty", "sweet", "fresh", "tender"], answer: 0 },
+      { question: "You ___ the sauce constantly or it may burn.", options: ["should stir", "are stirring", "stirred", "have stirred"], answer: 0 },
+      { question: "She ___ the ingredients at the moment, so please don't interrupt her.", options: ["is weighing", "weighs", "has weighed", "weigh"], answer: 0 },
+      { question: "We ___ at home on weekdays because we finish work late.", options: ["rarely eat", "are rarely eating", "rarely are eating", "have rarely ate"], answer: 0 },
+      { question: "I can't hear you. The people next door ___ a party.", options: ["are having", "have", "had", "have had"], answer: 0 },
+      { question: "Choose the correct sentence.", options: ["This cheese smells strange.", "This cheese is smelling strange.", "This cheese smell strange.", "This cheese has smell strange."], answer: 0 },
+      { question: "My sister ___ her final exams next Friday; everything is arranged.", options: ["is taking", "takes", "will take", "has taken"], answer: 0 },
+      { question: "Look at those dark clouds! It ___ soon.", options: ["is going to rain", "will raining", "rains", "is rain"], answer: 0 },
+      { question: "I think people ___ more online in the future.", options: ["will shop", "are shopping", "shop", "are going shop"], answer: 0 },
+      { question: "The phone is ringing. I ___ it.", options: ["I'll answer", "I'm answering yesterday", "answering", "am going answer"], answer: 0 },
+      { question: "We ___ our cousins for lunch on Sunday. We've booked a table.", options: ["are meeting", "meet usually", "will meeting", "have met"], answer: 0 },
+      { question: "My parents ___ together since they were at university.", options: ["have been", "are", "were being", "has been"], answer: 0 },
+      { question: "A person who always tells the truth is ___.", options: ["honest", "selfish", "moody", "stubborn"], answer: 0 },
+      { question: "Someone who enjoys meeting and talking to people is ___.", options: ["sociable", "reliable", "sensitive", "ambitious"], answer: 0 },
+      { question: "My uncle is very ___; he never changes his opinion.", options: ["stubborn", "affectionate", "generous", "cheerful"], answer: 0 },
+      { question: "She is ___ of her younger brother and always helps him.", options: ["protective", "moody", "mean", "insecure"], answer: 0 },
+      { question: "My aunt's daughter is my ___.", options: ["cousin", "niece", "nephew", "sister-in-law"], answer: 0 },
+      { question: "Your brother's wife is your ___.", options: ["sister-in-law", "stepmother", "mother-in-law", "niece"], answer: 0 },
+      { question: "I ___ you with your bags if you like.", options: ["will help", "am helping always", "helped", "have helped"], answer: 0 },
+      { question: "They ___ a new house next year; they've already saved the deposit.", options: ["are going to buy", "will to buy", "buying", "are buy"], answer: 0 },
+      { question: "Don't worry about the tickets. I ___ them online tonight.", options: ["will book", "am book", "booked", "have booking"], answer: 0 },
+      { question: "I ___ my wallet. Have you seen it anywhere?", options: ["have lost", "lost yesterday", "am losing", "had lose"], answer: 0 },
+      { question: "We ___ that new Italian restaurant last weekend.", options: ["tried", "have tried", "are trying", "have been try"], answer: 0 },
+      { question: "___ you ever ___ abroad on your own?", options: ["Have / travelled", "Did / travel", "Are / travelling", "Do / travelled"], answer: 0 },
+      { question: "She ___ three emails so far this morning.", options: ["has sent", "sent yesterday", "is sending yesterday", "have sent"], answer: 0 },
+      { question: "I ___ him at the conference in 2022.", options: ["met", "have met", "meet", "have been meeting"], answer: 0 },
+      { question: "They ___ a new car, so they are saving money now.", options: ["want to buy", "have want to buy", "are wanting buy", "wanted buying"], answer: 0 },
+      { question: "If you spend more than you earn, you may get into ___.", options: ["debt", "profit", "salary", "cashpoint"], answer: 0 },
+      { question: "I paid for the meal ___ my credit card.", options: ["by", "with", "on", "at"], answer: 0 },
+      { question: "The shop gave me a ___ because the jacket was damaged.", options: ["refund", "receipt", "loan", "salary"], answer: 0 },
+      { question: "He earns a good ___, but he doesn't save much.", options: ["salary", "debt", "bargain", "bill"], answer: 0 },
+      { question: "I bought this laptop for half price. It was a real ___.", options: ["bargain", "loan", "tax", "cashpoint"], answer: 0 },
+      { question: "You should keep the ___ in case you need to return the shoes.", options: ["receipt", "interest", "debt", "coin"], answer: 0 },
+      { question: "My parents ___ a house recently, so they have a large mortgage.", options: ["have bought", "bought in 2010", "are buying every day", "has bought"], answer: 0 },
+      { question: "How long ___ your best friend?", options: ["have you known", "did you know", "are you knowing", "have you been know"], answer: 0 },
+      { question: "I ___ any money from him; I paid him back yesterday.", options: ["didn't borrow", "haven't borrowed ever", "don't borrowed", "wasn't borrow"], answer: 0 },
+      { question: "I've lived in this city ___ 2019.", options: ["since", "for", "during", "from"], answer: 0 },
+      { question: "We have known each other ___ more than ten years.", options: ["for", "since", "ago", "while"], answer: 0 },
+      { question: "She ___ for the same company since she graduated.", options: ["has been working", "works", "is working", "worked"], answer: 0 },
+      { question: "How long ___ for your exam?", options: ["have you been studying", "are you studying", "did you studied", "do you study"], answer: 0 },
+      { question: "I've finished the report, so I ___ it to my manager.", options: ["have sent", "have been sending", "sent it tomorrow", "am send"], answer: 0 },
+      { question: "He is exhausted because he ___ all day.", options: ["has been running", "has run tomorrow", "runs yesterday", "is run"], answer: 0 },
+      { question: "The news was so ___ that nobody knew what to say.", options: ["astonishing", "tired", "exhausted", "frightened"], answer: 0 },
+      { question: "After climbing six floors, I felt completely ___.", options: ["exhausted", "astonishing", "amazing", "shocking"], answer: 0 },
+      { question: "The view from the mountain was absolutely ___.", options: ["amazing", "amazed", "exhausted", "disappointed"], answer: 0 },
+      { question: "I was really ___ by how quickly she learned the language.", options: ["impressed", "impressive", "impressing", "impression"], answer: 0 },
+      { question: "This is the first time I ___ sushi.", options: ["have tried", "try", "tried yesterday", "am trying"], answer: 0 },
+      { question: "They ___ the house for months, but they still haven't found a buyer.", options: ["have been trying to sell", "are trying yesterday", "tried since", "has tried to sell"], answer: 0 },
+      { question: "She ___ three books this month.", options: ["has read", "has been reading", "reads yesterday", "is read"], answer: 0 },
+      { question: "I've been waiting here ___ half an hour.", options: ["for", "since", "during", "from"], answer: 0 },
+      { question: "He ___ his leg, so he can't play in the match.", options: ["has broken", "has been breaking", "breaks", "is break"], answer: 0 },
+      { question: "My new phone is ___ than my old one.", options: ["much faster", "more fast", "the fastest", "fastest than"], answer: 0 },
+      { question: "This is ___ journey I've ever made by train.", options: ["the most comfortable", "more comfortable", "comfortablest", "most comfortable than"], answer: 0 },
+      { question: "The earlier we leave, ___ we will arrive.", options: ["the sooner", "sooner", "the soonest", "more soon"], answer: 0 },
+      { question: "Your suitcase is ___ mine; they weigh exactly the same.", options: ["as heavy as", "heavier as", "the heaviest", "so heavy than"], answer: 0 },
+      { question: "The traffic today is ___ than it was yesterday.", options: ["slightly worse", "slightly worst", "more worse", "the worse"], answer: 0 },
+      { question: "Of all the students, Marta speaks English ___.", options: ["the most fluently", "more fluent", "most fluent", "the more fluently"], answer: 0 },
+      { question: "A ___ connects two places across a river.", options: ["bridge", "platform", "lane", "junction"], answer: 0 },
+      { question: "You should get off the train at the next ___.", options: ["station", "petrol station", "pavement", "crossroads"], answer: 0 },
+      { question: "We missed the bus, so we had to take a ___.", options: ["taxi", "lorry", "coach station", "cycle lane"], answer: 0 },
+      { question: "The road was closed, so we had to take a ___.", options: ["detour", "platform", "fare", "traffic light"], answer: 0 },
+      { question: "You must wear a seat belt when travelling by ___.", options: ["car", "foot", "platform", "underground station"], answer: 0 },
+      { question: "My flight was delayed, and I had to wait at the ___.", options: ["departure gate", "bus lane", "pedestrian crossing", "roundabout"], answer: 0 },
+      { question: "The train is usually ___ than driving during rush hour.", options: ["more reliable", "reliabler", "most reliable", "reliable than"], answer: 0 },
+      { question: "No other city in the country is ___ than the capital.", options: ["bigger", "biggest", "more big", "as bigger"], answer: 0 },
+      { question: "This route is not ___ the other one, but it is more scenic.", options: ["as direct as", "more direct as", "the most direct", "direct than"], answer: 0 },
+      { question: "I saw ___ interesting documentary about stereotypes last night.", options: ["an", "a", "the", "—"], answer: 0 },
+      { question: "___ information you gave me was very useful.", options: ["The", "A", "An", "—"], answer: 0 },
+      { question: "My brother is ___ engineer, and my sister is ___ teacher.", options: ["an / a", "a / an", "the / the", "— / a"], answer: 0 },
+      { question: "___ people often judge others by their appearance.", options: ["—", "A", "An", "The"], answer: 0 },
+      { question: "Could you close ___ window, please? It's cold in here.", options: ["the", "a", "an", "—"], answer: 0 },
+      { question: "She is interested ___ learning about different cultures.", options: ["in", "on", "at", "for"], answer: 0 },
+      { question: "We apologized ___ being late for the meeting.", options: ["for", "to", "with", "about"], answer: 0 },
+      { question: "He's very good ___ explaining complicated ideas.", options: ["at", "in", "on", "for"], answer: 0 },
+      { question: "I completely agree ___ your opinion about the issue.", options: ["with", "to", "for", "at"], answer: 0 },
+      { question: "The success of the project depends ___ good communication.", options: ["on", "of", "at", "with"], answer: 0 },
+      { question: "This book consists ___ ten short stories.", options: ["of", "from", "with", "by"], answer: 0 },
+      { question: "I'm looking forward ___ you next week.", options: ["to seeing", "to see", "seeing", "see"], answer: 0 },
+      { question: "She insisted ___ paying for dinner.", options: ["on", "to", "at", "for"], answer: 0 },
+      { question: "They accused him ___ cheating in the exam.", options: ["of", "for", "with", "about"], answer: 0 },
+      { question: "He apologized ___ his colleague for the mistake.", options: ["to", "for", "with", "at"], answer: 0 },
+      { question: "You ___ wear a seat belt; it's the law.", options: ["have to", "don't have to", "might", "could"], answer: 0 },
+      { question: "You ___ use your phone during the exam. It's forbidden.", options: ["mustn't", "don't have to", "should", "could"], answer: 0 },
+      { question: "We ___ get up early tomorrow because it's a holiday.", options: ["don't have to", "mustn't", "can't to", "shouldn't to"], answer: 0 },
+      { question: "You ___ be more polite when speaking to customers.", options: ["should", "mustn't", "don't have", "might to"], answer: 0 },
+      { question: "Employees ___ show their ID cards at the entrance.", options: ["are required to", "are allowed", "don't need", "mustn't to"], answer: 0 },
+      { question: "You ___ park here; this space is for emergency vehicles.", options: ["mustn't", "don't have to", "should", "may"], answer: 0 },
+      { question: "I ___ finish this report today; the deadline is tomorrow.", options: ["have to", "mustn't", "don't have to", "couldn't"], answer: 0 },
+      { question: "Could you ___ me a favour and call the hotel?", options: ["do", "make", "give", "take"], answer: 0 },
+      { question: "If you don't know the number, you can ___ it up online.", options: ["look", "see", "watch", "find out it"], answer: 0 },
+      { question: "Please ___ on a moment while I check your booking.", options: ["hold", "wait", "keep", "stay"], answer: 0 },
+      { question: "I'm calling ___ the meeting scheduled for Friday.", options: ["about", "at", "to", "with"], answer: 0 },
+      { question: "Could I speak ___ the manager, please?", options: ["to", "at", "with", "for"], answer: 0 },
+      { question: "I tried to call, but the line was ___.", options: ["engaged", "busy with", "occupied by", "closed"], answer: 0 },
+      { question: "I'll put you ___ to the sales department.", options: ["through", "over", "away", "off"], answer: 0 },
+      { question: "Sorry, I didn't catch that. Could you ___ it, please?", options: ["repeat", "explain me", "say again it", "tell"], answer: 0 },
+      { question: "When I was six, I ___ swim very well.", options: ["couldn't", "can't", "mustn't", "don't have to"], answer: 0 },
+      { question: "After several attempts, she ___ open the door.", options: ["was able to", "could to", "can", "couldn't to"], answer: 0 },
+      { question: "I ___ speak three languages, but I'm learning a fourth.", options: ["can", "could to", "am able", "must"], answer: 0 },
+      { question: "Will you ___ to attend the meeting tomorrow?", options: ["be able", "can", "could", "able"], answer: 0 },
+      { question: "He ___ have forgotten the appointment; he is usually very punctual.", options: ["might", "mustn't", "can't to", "has to"], answer: 0 },
+      { question: "You ___ be tired after such a long journey.", options: ["must", "can't", "don't have to", "shouldn't"], answer: 0 },
+      { question: "That ___ be Anna at the door; she is abroad this week.", options: ["can't", "must", "might to", "has"], answer: 0 },
+      { question: "We ___ finish the project on time if everyone helps.", options: ["may be able to", "can able", "could to", "must to"], answer: 0 },
+      { question: "The instructions were so ___ that nobody understood them.", options: ["confusing", "confused", "bored", "interested"], answer: 0 },
+      { question: "I was really ___ when I heard the unexpected result.", options: ["surprised", "surprising", "confusing", "amusing"], answer: 0 },
+      { question: "The film was so ___ that I nearly fell asleep.", options: ["boring", "bored", "interested", "excited"], answer: 0 },
+      { question: "She felt ___ after working for twelve hours.", options: ["exhausted", "exhausting", "amazed", "amazing"], answer: 0 },
+      { question: "The children were ___ by the magician's tricks.", options: ["amazed", "amazing", "frightening", "frightenedly"], answer: 0 },
+      { question: "It was an ___ experience, and I would love to do it again.", options: ["exciting", "excited", "tiring", "tired"], answer: 0 },
+      { question: "I'm not ___ in football, but I enjoy playing tennis.", options: ["interested", "interesting", "interest", "interests"], answer: 0 },
+      { question: "While I ___ home, I saw an accident.", options: ["was walking", "walked", "have walked", "had walked"], answer: 0 },
+      { question: "By the time we arrived, the match ___.", options: ["had started", "started", "has started", "was starting"], answer: 0 },
+      { question: "She ___ tennis when she was at university.", options: ["used to play", "was used play", "use to played", "has played"], answer: 0 },
+      { question: "I ___ the match because I had to work late.", options: ["didn't watch", "hadn't watched", "wasn't watch", "haven't watched"], answer: 0 },
+      { question: "They ___ for an hour when it began to rain.", options: ["had been playing", "played", "have played", "are playing"], answer: 0 },
+      { question: "I ___ my ankle while I was running yesterday.", options: ["twisted", "had twisted", "was twisting", "have twist"], answer: 0 },
+      { question: "The team ___ well in the first half, but they lost in the end.", options: ["was playing", "had played", "has been playing", "plays"], answer: 0 },
+      { question: "He was tired because he ___ very hard all morning.", options: ["had been training", "trained tomorrow", "has trained", "is training"], answer: 0 },
+      { question: "The referee ___ the game after the player was injured.", options: ["stopped", "had stopping", "has stop", "was stop"], answer: 0 },
+      { question: "She won a gold ___ in the 100-metre race.", options: ["medal", "score", "court", "pitch"], answer: 0 },
+      { question: "A person who trains athletes is a ___.", options: ["coach", "spectator", "opponent", "captain"], answer: 0 },
+      { question: "The final ___ was 2–1.", options: ["score", "goalkeeper", "track", "teamwork"], answer: 0 },
+      { question: "We need to ___ regularly if we want to improve our fitness.", options: ["train", "score", "beat", "draw"], answer: 0 },
+      { question: "He ___ football for his local club for five years before moving abroad.", options: ["had played", "has played", "plays", "is playing"], answer: 0 },
+      { question: "When I arrived at the stadium, the fans ___ already ___.", options: ["had / started cheering", "have / start cheering", "were / cheer", "did / cheered"], answer: 0 },
+      { question: "I ___ have long hair, but I cut it short last year.", options: ["used to", "was used to", "use to", "would to"], answer: 0 },
+      { question: "When we were children, we ___ play outside until it got dark.", options: ["would", "were used", "use to", "have"], answer: 0 },
+      { question: "I ___ getting up early now, so it isn't difficult anymore.", options: ["am used to", "used to", "use to", "would"], answer: 0 },
+      { question: "She ___ live in London, but now she lives in Manchester.", options: ["used to", "is used to", "would", "uses to"], answer: 0 },
+      { question: "My grandparents ___ in the same house for forty years.", options: ["have lived", "used to living", "are live", "would lived"], answer: 0 },
+      { question: "I ___ him since we were at school.", options: ["have known", "am knowing", "knew since", "have been know"], answer: 0 },
+      { question: "We first ___ at a language course in 2018.", options: ["met", "have met", "had meet", "are meeting"], answer: 0 },
+      { question: "A person you can trust is a good ___.", options: ["friend", "stranger", "rival", "colleague"], answer: 0 },
+      { question: "They have a lot in common; they share similar ___.", options: ["interests", "arguments", "habits of others", "disagreements"], answer: 0 },
+      { question: "We had a small ___, but we apologized and became friends again.", options: ["argument", "relationship", "support", "trust"], answer: 0 },
+      { question: "She is very ___; she always listens when I have a problem.", options: ["supportive", "jealous", "selfish", "unreliable"], answer: 0 },
+      { question: "It's important to ___ in a friendship.", options: ["trust each other", "argue every day", "keep secrets from always", "avoid speaking"], answer: 0 },
+      { question: "He ___ be shy, but he has become much more confident.", options: ["used to", "is used to", "would to", "use"], answer: 0 },
+      { question: "I ___ my best friend for nearly fifteen years.", options: ["have known", "know", "am knowing", "knew since"], answer: 0 },
+      { question: "We ___ each other regularly since she moved abroad.", options: ["have been contacting", "contacted since", "are contact", "have contact"], answer: 0 }
+    ];
+
+    const OPTION_LABELS = ["A", "B", "C", "D"];
+
+    // Quiz State
+    let activePool = [...ALL_QUESTIONS];
+    let currentIdx = 0;
+    let correctCount = 0;
+    let wrongCount = 0;
+    let wrongPool = [];
+    let isAnswered = false;
+    let manualThemeOverride = null; // null = follow Telegram / system, 'dark' or 'light' = manual
+
+    // Telegram WebApp Integration
+    const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+
+    function detectIsDark() {
+      if (manualThemeOverride === "dark") return true;
+      if (manualThemeOverride === "light") return false;
+      if (tg && tg.colorScheme) {
+        return tg.colorScheme === "dark";
+      }
+      return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    }
+
+    function applyTheme() {
+      const dark = detectIsDark();
+      document.documentElement.classList.toggle("dark", dark);
+
+      const themeIcon = document.getElementById("themeIcon");
+      const themeLabel = document.getElementById("themeLabel");
+
+      if (dark) {
+        themeIcon.innerHTML = `<svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>`;
+        themeLabel.textContent = "Yorug'";
+      } else {
+        themeIcon.innerHTML = `<svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>`;
+        themeLabel.textContent = "Tungi";
+      }
+
+      if (tg) {
+        try {
+          const bg = dark ? "#0f172a" : "#f8fafc";
+          tg.setBackgroundColor(bg);
+          tg.setHeaderColor(dark ? "#1e293b" : "#ffffff");
+        } catch (err) {
+          // Ignore unsupported SDK method versions
+        }
+      }
+    }
+
+    function initTelegramSDK() {
+      try {
+        if (tg) {
+          tg.ready();
+          tg.expand();
+          tg.onEvent("themeChanged", () => {
+            if (manualThemeOverride === null) {
+              applyTheme();
+            }
+          });
+        }
+      } catch (err) {
+        // Fallback smoothly to standard web behavior
+      }
+      applyTheme();
+    }
+
+    // DOM References
+    const correctCountEl = document.getElementById("correctCount");
+    const wrongCountEl = document.getElementById("wrongCount");
+    const poolBadgeEl = document.getElementById("poolBadge");
+    const quizCardEl = document.getElementById("quizCard");
+    const summaryCardEl = document.getElementById("summaryCard");
+    const questionCounterEl = document.getElementById("questionCounter");
+    const progressTextEl = document.getElementById("progressText");
+    const progressBarEl = document.getElementById("progressBar");
+    const feedbackBannerEl = document.getElementById("feedbackBanner");
+    const questionTextEl = document.getElementById("questionText");
+    const optionsListEl = document.getElementById("optionsList");
+    const statusHintEl = document.getElementById("statusHint");
+    const nextBtn = document.getElementById("nextBtn");
+    const shuffleBtn = document.getElementById("shuffleBtn");
+    const themeToggleBtn = document.getElementById("themeToggleBtn");
+    const retryWrongBtn = document.getElementById("retryWrongBtn");
+    const restartAllBtn = document.getElementById("restartAllBtn");
+
+    function shuffleItems(list) {
+      const arr = [...list];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function syncCounters() {
+      correctCountEl.textContent = correctCount;
+      wrongCountEl.textContent = wrongCount;
+      poolBadgeEl.textContent = `${activePool.length} ta savol`;
+    }
+
+    function renderCurrentQuestion() {
+      if (!activePool.length) return;
+
+      isAnswered = false;
+      nextBtn.disabled = true;
+      nextBtn.querySelector("span").textContent =
+        currentIdx === activePool.length - 1 ? "Natija" : "Keyingi";
+
+      feedbackBannerEl.innerHTML = "";
+      statusHintEl.textContent = "Javob variantini tanlang";
+
+      const q = activePool[currentIdx];
+      const total = activePool.length;
+      const pct = Math.round(((currentIdx + 1) / total) * 100);
+
+      questionCounterEl.textContent = `Savol ${currentIdx + 1} / ${total}`;
+      progressTextEl.textContent = `${pct}%`;
+      progressBarEl.style.width = `${pct}%`;
+      questionTextEl.textContent = q.question;
+
+      optionsListEl.innerHTML = "";
+
+      q.options.forEach((optText, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-card border-2 rounded-2xl p-3.5 sm:p-4 text-left flex items-center justify-between gap-3";
+
+        btn.innerHTML = `
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="opt-badge w-8 h-8 rounded-xl surface-subtle font-bold text-sm flex items-center justify-center shrink-0">
+              ${OPTION_LABELS[idx] || idx + 1}
+            </span>
+            <span class="text-sm sm:text-base font-medium break-words">${optText}</span>
+          </div>
+          <span class="opt-icon shrink-0"></span>
+        `;
+
+        btn.addEventListener("click", () => selectOption(idx));
+        optionsListEl.appendChild(btn);
+      });
+    }
+
+    function selectOption(chosenIdx) {
+      if (isAnswered) return;
+      isAnswered = true;
+
+      const q = activePool[currentIdx];
+      const correctIdx = q.answer;
+      const isRight = chosenIdx === correctIdx;
+      const allOptionBtns = optionsListEl.querySelectorAll("button");
+
+      const greenCheck = `
+        <svg class="w-6 h-6 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>`;
+      const redCross = `
+        <svg class="w-6 h-6 text-rose-500" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>`;
+
+      allOptionBtns.forEach((btn, idx) => {
+        btn.disabled = true;
+        const badge = btn.querySelector(".opt-badge");
+        const iconSlot = btn.querySelector(".opt-icon");
+
+        if (idx === correctIdx) {
+          btn.style.borderColor = "#10b981";
+          btn.style.backgroundColor = "rgba(16, 185, 129, 0.14)";
+          badge.style.backgroundColor = "#10b981";
+          badge.style.color = "#ffffff";
+          iconSlot.innerHTML = greenCheck;
+        } else if (idx === chosenIdx && !isRight) {
+          btn.style.borderColor = "#f43f5e";
+          btn.style.backgroundColor = "rgba(244, 63, 94, 0.14)";
+          badge.style.backgroundColor = "#f43f5e";
+          badge.style.color = "#ffffff";
+          iconSlot.innerHTML = redCross;
+        } else {
+          btn.style.opacity = "0.55";
+        }
+      });
+
+      if (isRight) {
+        correctCount++;
+        feedbackBannerEl.innerHTML = `
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 fade-in">
+            To'g'ri javob!
+          </span>`;
+        statusHintEl.textContent = "Davom etish uchun «Keyingi» tugmasini bosing";
+      } else {
+        wrongCount++;
+        wrongPool.push(q);
+        feedbackBannerEl.innerHTML = `
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30 fade-in">
+            Xato! To'g'ri javob: ${OPTION_LABELS[correctIdx]} (${q.options[correctIdx]})
+          </span>`;
+        statusHintEl.textContent = "Yashil rangdagi variant to'g'ri javob hisoblanadi";
+      }
+
+      syncCounters();
+      nextBtn.disabled = false;
+    }
+
+    function showSummary() {
+      quizCardEl.classList.add("hidden");
+      summaryCardEl.classList.remove("hidden");
+
+      const total = activePool.length;
+      const scorePct = total > 0 ? Math.round((correctCount / total) * 100) : 0;
+
+      document.getElementById("summaryPercent").textContent = `${scorePct}%`;
+      document.getElementById("summaryCorrect").textContent = correctCount;
+      document.getElementById("summaryWrong").textContent = wrongCount;
+
+      const msgEl = document.getElementById("summaryMessage");
+      if (scorePct >= 90) {
+        msgEl.textContent = "A'lo natija! Siz savollarni juda yuqori darajada o‘zlashtirgansiz.";
+      } else if (scorePct >= 70) {
+        msgEl.textContent = "Yaxshi natija! Xato qilgan savollarni ham takrorlab qo‘ysangiz yanada mustahkam bo‘ladi.";
+      } else if (scorePct >= 50) {
+        msgEl.textContent = "Yaxshi boshlanish! Xato savollarni qayta ishlab, bilimingizni oshiring.";
+      } else {
+        msgEl.textContent = "Xato savollarni qayta ishlash orqali natijangizni bemalol yaxshilashingiz mumkin.";
+      }
+
+      if (wrongPool.length > 0) {
+        retryWrongBtn.classList.remove("hidden");
+        retryWrongBtn.textContent = `Xato savollarni qayta ishlash (${wrongPool.length})`;
+      } else {
+        retryWrongBtn.classList.add("hidden");
+      }
+    }
+
+    function startSession(questions) {
+      activePool = [...questions];
+      currentIdx = 0;
+      correctCount = 0;
+      wrongCount = 0;
+      wrongPool = [];
+      isAnswered = false;
+
+      summaryCardEl.classList.add("hidden");
+      quizCardEl.classList.remove("hidden");
+
+      syncCounters();
+      renderCurrentQuestion();
+    }
+
+    // Event Handlers
+    nextBtn.addEventListener("click", () => {
+      if (!isAnswered) return;
+      if (currentIdx < activePool.length - 1) {
+        currentIdx++;
+        renderCurrentQuestion();
+      } else {
+        showSummary();
+      }
+    });
+
+    shuffleBtn.addEventListener("click", () => {
+      startSession(shuffleItems(activePool.length ? activePool : ALL_QUESTIONS));
+    });
+
+    themeToggleBtn.addEventListener("click", () => {
+      const currentlyDark = detectIsDark();
+      manualThemeOverride = currentlyDark ? "light" : "dark";
+      applyTheme();
+    });
+
+    retryWrongBtn.addEventListener("click", () => {
+      if (wrongPool.length > 0) {
+        startSession(shuffleItems(wrongPool));
+      }
+    });
+
+    restartAllBtn.addEventListener("click", () => {
+      startSession(ALL_QUESTIONS);
+    });
+
+    // Boot
+    initTelegramSDK();
+    startSession(ALL_QUESTIONS);
+  </script>
+</body>
+</html>
